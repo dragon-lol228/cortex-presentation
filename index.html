@@ -52,6 +52,20 @@
     font-family:var(--mono);font-size:clamp(9px,1.3vw,12px);color:var(--amber-dim);
     border:1px solid var(--amber-dim);border-radius:4px;padding:4px 10px;transform:rotate(4deg);opacity:.75}
 
+  /* технический раздел: схемы-деревья и списки агентов */
+  .tree{font-family:var(--mono);font-size:clamp(10px,1.5vw,13.5px);line-height:1.62;
+    color:var(--dim);white-space:pre;overflow-x:auto;background:var(--card);
+    border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2.4vw,22px);
+    margin-top:clamp(12px,2.4vh,22px)}
+  .tree b{color:var(--amber);font-weight:400}
+  .tree i{color:var(--paper);font-style:normal}
+  .agentlist{font-family:var(--mono);font-size:clamp(10px,1.5vw,13px);line-height:1.9;
+    color:var(--dim);columns:2;column-gap:28px}
+  .agentlist b{color:var(--paper);font-weight:400}
+  .agentlist .hd{color:var(--amber);text-transform:uppercase;letter-spacing:.14em;
+    font-size:.9em;display:block;margin:6px 0 2px}
+  @media (max-width:760px){.agentlist{columns:1}}
+
   .nav{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;
     display:none;align-items:center;justify-content:center;gap:18px;z-index:10;
     padding:8px 12px;background:linear-gradient(transparent,rgba(18,16,13,.9) 40%)}
@@ -312,9 +326,166 @@
   </p>
 </section>
 
-<!-- 11 ─ финал -->
+<!-- 11 ─ приложение: архитектура -->
 <section class="slide">
-  <div class="kicker">Раздел X · Вместо заключения</div>
+  <div class="kicker">Приложение A · Для инженеров · Архитектура</div>
+  <h2>Один сервер, один взгляд</h2>
+  <div class="tree">VPS — Debian 13 · 12 ядер · 32 ГБ
+│
+├─ <i>pm2 · одиннадцать постоянно живых процессов</i>
+│   ├─ <b>cortex-scheduler</b>      101 задание по часам (cron)
+│   ├─ <b>cortex-http</b>           сайт + раздача Mini App (https://cortex.wellls.com)
+│   ├─ <b>cortex-mcp-http</b>       инструментальный сервер MCP · порт 3100
+│   ├─ <b>cortex-mcp-pulse</b>      аналитический MCP для друзей
+│   ├─ <b>cortex-mcp-support</b>    MCP поддержки (Татьяна)
+│   ├─ <b>cortex-webhook</b>        github-пуш → сервер сам подтягивает код
+│   ├─ <b>cortex-poller</b>         обход наблюдаемых источников раз в час
+│   ├─ <b>cortex-tg-librarian-bridge</b>   приёмная Ховрина (Telegram → очередь)
+│   ├─ <b>cortex-glm-librarian-driver</b>  смена Ховрина, старый двигатель
+│   ├─ <b>cortex-khovrin-driver-v2</b>     смена Ховрина, новый двигатель
+│   └─ <b>cortex-aleph-bot</b>      проактивная система «сам предлагает»
+│
+├─ <i>PostgreSQL · 130+ таблиц · Timescale + pgvector</i>
+│     память, знания, очередь сообщений, платежи, метрики
+│
+└─ <i>наружу</i>: Telegram · GitHub · почта · платёжные шлюзы · поисковики</div>
+</section>
+
+<!-- 12 ─ приложение: агенты поимённо -->
+<section class="slide">
+  <div class="kicker">Приложение B · Для инженеров · Штат</div>
+  <h2>43 сотрудника поимённо</h2>
+  <div class="agentlist">
+    <span class="hd">управление платформой</span>
+    <b>cortex-orchestrator</b> — диспетчер
+    <b>cortex-planner</b> — планировщик
+    <b>cortex-self-fix</b> — сам себе механик
+    <b>cortex-safety-reviewer</b> — охрана
+    <b>cortex-gardener</b> — садовник памяти
+    <b>cortex-pattern-miner</b> — ищет закономерности
+    <b>cortex-product-scanner</b> / <b>cortex-support-builder</b>
+    <b>code-scanner</b> / <b>content-auditor</b>
+    <span class="hd">деньги и рост</span>
+    <b>analytics-monitor</b> / <b>analytics-tracker</b>
+    <b>growth-ops</b> / <b>hypothesis-generator</b>
+    <b>seo-watcher</b> / <b>landing-generator</b>
+    <b>coursev2-conversion-coach</b>
+    <span class="hd">знания и ресёрч</span>
+    <b>knowledge-hunter</b> — главный охотник
+    <b>glm-librarian-discoverer</b> — ночной поиск
+    <b>glm-librarian-fact-checker</b> — проверка фактов
+    <b>glm-librarian-path-research</b> + <b>-curriculum</b> + <b>-replanner</b>
+    <b>glm-librarian-reddit-scanner</b> / <b>social-pulse</b>
+    <b>glm-librarian-book-ingest</b> / <b>rescorer</b>
+    <span class="hd">ховрин</span>
+    <b>glm-librarian</b> (ru) + <b>-en</b> + <b>-uk</b> — сам Ховрин
+    <b>glm-librarian-be</b> / <b>profile-refresher</b>
+    <b>khovrin-morning-packager</b> — утренний пакет
+    <b>khovrin-weekly-reporter</b> / <b>khovrin-owner</b>
+    <b>khovrin-profile-inference</b> / <b>cluster-observation</b>
+    <b>khovrin-inferred-events</b> / <b>discussion-extractor</b>
+    <b>khovrin-settings-editor</b> / <b>calibration-prompter</b>
+    <span class="hd">подсобные хозяйства</span>
+    <b>dexarb-owner</b> — крипто-департамент
+  </div>
+</section>
+
+<!-- 13 ─ приложение: модели -->
+<section class="slide">
+  <div class="kicker">Приложение C · Для инженеров · Мозги</div>
+  <h2>Кто на чём думает</h2>
+  <div class="grid g2">
+    <div class="card feat"><div class="t">anthropic · claude</div>
+      <b>Opus 4.6</b> (контекст 1 млн) — глубокие аудиты, синтез спринтов,
+      параллельные исследования. <b>Sonnet 4.6</b> — рабочая лошадка платных
+      тиров. <b>Haiku 4.5</b> — быстрые мелочи, приветствия, сортировка.</div>
+    <div class="card feat"><div class="t">z.ai · glm-5.1</div>
+      Подписка Coding Plan — предельная цена $0. Потому на нём висят
+      тяжёлые ночные смены и «председательство» в совете мозгов.</div>
+    <div class="card feat"><div class="t">moonshot · kimi</div>
+      <b>K2.7 «kimi-for-coding»</b> — в июне 2026 на него перевели весь стек
+      (режим thinking-only). Пул из 10 прогретых процессов, сессии живут
+      по 50 обращений. Дешёвая рабочая смена.</div>
+    <div class="card feat"><div class="t">google · gemini</div>
+      <b>3.1 Pro</b> — исследования, <b>3 Flash</b> — быстрые пути.
+      Плюс их эмбеддинги: текст, картинка, звук и PDF в одном
+      «смысловом пространстве».</div>
+    <div class="card feat"><div class="t">openai · gpt-5.4</div>
+      Второе мнение на сложных задачах. Их эмбеддинги — базовый
+      векторный слой (1024 измерения).</div>
+    <div class="card feat"><div class="t">xai · grok</div>
+      <b>Grok Build</b> — в совете мозгов: поиск по живому интернету,
+      режим турнира «лучший из N попыток».</div>
+  </div>
+  <p class="card" style="margin-top:clamp(12px,2.4vh,20px)">
+    <div class="t">правило выбора</div>
+    Модель выбирает не человек, а селектор (src/model-selector.mjs) — по агенту,
+    режиму и бюджету. Хардкод имени модели в коде запрещён регламентом.
+  </p>
+</section>
+
+<!-- 14 ─ приложение: ресёрч -->
+<section class="slide">
+  <div class="kicker">Приложение D · Для инженеров · Ресёрч</div>
+  <h2>Кто и как копает</h2>
+  <div class="grid g2">
+    <div class="card feat"><div class="t">совет мозгов · research panel</div>
+      Один вопрос — три двигателя параллельно: <b>GLM-5.1</b> (чат, секунды),
+      <b>Kimi</b> (полноценный агент со всеми инструментами, роем процессов),
+      <b>Grok</b> (поиск по интернету, турнир лучших из N). Все на подписках —
+      предельная цена ноль. Дальше GLM-председатель сличает ответы.
+      Режимы: <b>panel</b> (все мнения рядом) · <b>consensus</b> (согласованное
+      резюме) · <b>debate</b> (позиции сталкиваются).</div>
+    <div class="card feat"><div class="t">глубокий поиск · tier 3</div>
+      Для принципиально новых вопросов: <b>12 параллельных Opus</b>
+      с контекстом по миллиону токенов, каждый копает свой угол,
+      дальше — синтез. ~125 тысяч токенов за заход, десятки минут стены.</div>
+    <div class="card feat"><div class="t">ночная смена · discovery</div>
+      <b>glm-librarian-discoverer</b> — 30 минут работы каждую ночь: обходит
+      темы, находит книги/статьи/ролики, складывает в пул. Рескорер
+      утром пересортировывает под вкусы читателей.</div>
+    <div class="card feat"><div class="t">ralph-режим · kimi</div>
+      Автономный исследователь на Kimi: без ограничения итераций
+      (до 2000 ходов), сам ставит подзадачи, сам читает источники.
+      Запускается отдельным лаунчером под ad-hoc задачи.</div>
+  </div>
+</section>
+
+<!-- 15 ─ приложение: файловая система -->
+<section class="slide">
+  <div class="kicker">Приложение E · Для инженеров · Файлы</div>
+  <h2>Как уложен код</h2>
+  <div class="tree">cortex/  <i>(git-репо · источник правды · на сервере read-only)</i>
+│
+├── <b>scheduler.mjs</b>         185 КБ · все 101 расписание системы
+├── <b>ecosystem.config.cjs</b>  паспорт одиннадцати процессов pm2
+├── <b>CLAUDE.md</b>             регламент для всех цифровых сотрудников
+│
+├── src/
+│   ├── <b>mcp/</b>              инструментальный сервер: 234 инструмента
+│   ├── <b>glm-librarian/</b>    сердце Ховрина: мост, драйверы, персона, канон голоса
+│   ├── <b>khovrin/</b>          80 файлов: утренние пакеты, аудио, ингест книг
+│   ├── <b>knowledge/</b>        каналы поиска: статьи, подкасты, отчёты, форумы
+│   ├── <b>observatory/</b>      диспетчерская: наряды, дневник улучшений
+│   ├── <b>support/</b>          поддержка: классификатор писем, согласования, Stripe
+│   ├── <b>kimi/</b>             движок запуска Kimi-агентов (ralph-режим)
+│   ├── <b>aleph/</b>            «сам предлагает»: проактивные действия
+│   ├── <b>llm/</b>              совет мозгов: research-panel, консенсус
+│   ├── <b>reelforge/</b> · <b>billing/</b> · <b>multimodal/</b> · <b>i18n/</b>
+│   ├── <b>rag.mjs</b>           смысловое хранилище: поиск по значению
+│   └── <b>db/migrations/</b>    185 миграций · вся история базы
+│
+├── <b>agents/</b>               43 должностные инструкции (.md)
+├── <b>prompts/</b>              общие фрагменты личностей
+├── <b>bin/</b>                  пускачи движков: glm-тик, grok, kimi-раннеры
+├── <b>docs/</b>                 архитектура · 27+ журнальных решений (ADR)
+├── <b>web/</b>                  Mini App Ховрина (SvelteKit) + лендинги
+├── <b>scripts/</b> · <b>tests/</b> · <b>tasks/</b></div>
+</section>
+
+<!-- 16 ─ финал -->
+<section class="slide">
+  <div class="kicker">Вместо заключения</div>
   <blockquote style="margin-top:0">
     Это не «искусственный интеллект» из новостей. Это хозяйство,
     которое утром само открывает ставни, к вечеру сдаёт отчёт
