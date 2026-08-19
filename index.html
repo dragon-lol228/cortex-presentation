@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cortex — невидимый штат</title>
+<style>
+  :root{
+    --bg:#12100d; --bg2:#1a1712; --card:#1f1b14; --line:#39321f;
+    --paper:#eee6d2; --dim:#a39877; --amber:#ffb347; --amber-dim:#c98a2e;
+    --serif:'EB Garamond',Georgia,'Times New Roman',serif;
+    --mono:'IBM Plex Mono',ui-monospace,'Courier New',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--paper);font-family:var(--serif);overflow:hidden}
+  body.js .slide{display:none}
+  body.js .slide.active{display:flex}
+
+  .slide{min-height:100dvh;flex-direction:column;justify-content:center;
+    padding:clamp(20px,5vw,84px);max-width:1080px;margin:0 auto;position:relative}
+  .slide+.slide{border-top:1px dashed var(--line)}
+
+  .slide::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 70% 55% at 50% -12%,rgba(255,179,71,.13),transparent 65%)}
+  .kicker{font-family:var(--mono);font-size:clamp(10px,1.4vw,13px);letter-spacing:.28em;
+    text-transform:uppercase;color:var(--amber-dim);margin-bottom:clamp(14px,3vh,28px)}
+  h1{font-size:clamp(44px,9vw,104px);font-weight:500;line-height:1.02;letter-spacing:-.01em}
+  h2{font-size:clamp(28px,5vw,54px);font-weight:500;line-height:1.08;margin-bottom:clamp(14px,3vh,26px)}
+  .lead{font-size:clamp(17px,2.6vw,25px);line-height:1.5;color:var(--dim);max-width:58ch}
+  .lead b,.lead strong{color:var(--paper);font-weight:600}
+  .accent{color:var(--amber)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:clamp(14px,2.4vw,22px);font-family:var(--mono);font-size:clamp(11px,1.6vw,14px);
+    line-height:1.65;color:var(--dim)}
+  .card .t{color:var(--amber);letter-spacing:.14em;text-transform:uppercase;font-size:.85em;margin-bottom:8px}
+
+  .grid{display:grid;gap:clamp(10px,1.6vw,16px);margin-top:clamp(12px,2.4vh,22px)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .feat h3{font-size:clamp(16px,2.4vw,21px);margin-bottom:6px;font-weight:600}
+  .feat p{font-size:clamp(13px,2vw,16.5px);line-height:1.5;color:var(--dim)}
+  .feat .ic{font-size:clamp(20px,3vw,28px);margin-bottom:8px;display:block}
+
+  blockquote{border-left:2px solid var(--amber);padding:clamp(14px,3vw,26px) clamp(18px,3.5vw,34px);
+    font-size:clamp(19px,3.4vw,32px);line-height:1.45;font-style:italic;color:var(--paper)}
+  blockquote footer{font-family:var(--mono);font-style:normal;font-size:.55em;color:var(--amber-dim);
+    margin-top:14px;letter-spacing:.2em}
+
+  .stamp{position:absolute;top:clamp(14px,3vh,30px);right:clamp(14px,3vw,40px);
+    font-family:var(--mono);font-size:clamp(9px,1.3vw,12px);color:var(--amber-dim);
+    border:1px solid var(--amber-dim);border-radius:4px;padding:4px 10px;transform:rotate(4deg);opacity:.75}
+
+  .nav{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;
+    display:none;align-items:center;justify-content:center;gap:18px;z-index:10;
+    padding:8px 12px;background:linear-gradient(transparent,rgba(18,16,13,.9) 40%)}
+  body.js .nav{display:flex}
+  .nav button{background:var(--bg2);color:var(--paper);border:1px solid var(--line);
+    border-radius:8px;padding:10px 18px;font-family:var(--mono);font-size:14px;cursor:pointer}
+  .nav button:active{background:var(--line)}
+  .dots{display:flex;gap:8px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:.2s}
+  .dots i.on{background:var(--amber);transform:scale(1.25)}
+  .cnt{font-family:var(--mono);font-size:12px;color:var(--dim);min-width:52px;text-align:center}
+  .hint{position:fixed;bottom:64px;left:0;right:0;text-align:center;font-family:var(--mono);
+    font-size:11px;color:var(--dim);opacity:.7;z-index:9}
+
+  @media (max-width:760px){
+    /* скролл на мобиле: та же специфичность, что у базового body{overflow:hidden},
+       но объявлено позже → побеждает. iOS: html/body не фиксируем в 100%. */
+    html{height:auto}
+    body,body.js{height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden}
+    .g3{grid-template-columns:1fr}
+    .g2{grid-template-columns:1fr}
+    .slide{justify-content:flex-start;padding-top:max(34px,9dvh);padding-bottom:96px}
+    .hint{display:none}
+  }
+  @media print{body{overflow:visible}.slide{page-break-after:always;min-height:auto}}
+</style>
+</head>
+<body>
+<div class="stamp">cortex · dispatch</div>
+
+<!-- 1 ─ титул -->
+<section class="slide">
+  <div class="kicker">Оперативная сводка · для ознакомления</div>
+  <h1>Cortex<span class="accent">.</span></h1>
+  <p class="lead" style="margin-top:clamp(16px,3vh,30px)">
+    Невидимый штат, который ведёт все дела Джонни: продаёт, отвечает клиентам,
+    читает горы информации, чинит сам себя — и отчитывается хозяину
+    в Telegram. <b>Без будильников, без выходных, без «перезвоните позже».</b>
+  </p>
+  <p class="card" style="margin-top:clamp(16px,3vh,28px);max-width:540px">
+    <div class="t">паспорт системы</div>
+    Один сервер размером с системный блок · штат из 40+ цифровых
+    сотрудников · круглосуточные смены · владелец — один человек
+  </p>
+</section>
+
+<!-- 2 ─ что это -->
+<section class="slide">
+  <div class="kicker">Раздел I · Что это вообще</div>
+  <h2>Компания на одном сервере</h2>
+  <p class="lead">
+    Обычная компания — офис, сотрудники, смена, зарплаты. Cortex — тот же
+    штат, только сотрудники это <b>программы, которые умеют думать</b>:
+    читают, пишут, звонят в базы данных, советуются друг с другом.
+  </p>
+  <p class="lead" style="margin-top:14px">
+    У каждого — своя должность и своё расписание. Одни следят за продажами,
+    другие разбирают почту, третьи ищут новые знания, четвёртые —
+    <b>чинят сам Cortex, когда он спотыкается</b>.
+  </p>
+  <blockquote style="margin-top:clamp(16px,3vh,30px)">
+    Владелец не сидит над системой. Он получает сводки и нажимает кнопки
+    согласования — остальное происходит само.
+    <footer>— принцип работы</footer>
+  </blockquote>
+</section>
+
+<!-- 3 ─ хозяин и пульт -->
+<section class="slide">
+  <div class="kicker">Раздел II · Управление</div>
+  <h2>Один хозяин и один пульт</h2>
+  <div class="grid g2">
+    <div class="card feat"><div class="t">джонни · владелец</div>
+      Единственный человек в контуре. Ставит цели раз в неделю,
+      читает утренние сводки, важные решения подтверждает кнопкой.
+      Всё остальное время система работает сама.
+    </div>
+    <div class="card feat"><div class="t">telegram · пульт</div>
+      Уведомления, отчёты и кнопки «согласен / отклонить» приходят
+      прямо в мессенджер. Согласовать возврат денег клиенту —
+      одно касание экрана, из любой точки мира.
+    </div>
+  </div>
+  <p class="lead" style="margin-top:clamp(14px,3vh,24px)">
+    Все изменения проходят через общую бухгалтерию — гит-журнал:
+    видно, кто, когда и зачем менял любую строку. Ничего не теряется
+    и не делается тайком.
+  </p>
+</section>
+
+<!-- 4 ─ штат -->
+<section class="slide">
+  <div class="kicker">Раздел III · Штат</div>
+  <h2>Должности в цифровом штате</h2>
+  <div class="grid g3">
+    <div class="feat card"><span class="ic">🎛</span><h3>Диспетчер</h3>
+      <p>Принимает задачи, раздаёт их исполнителям, следит за сроками. Правая рука владельца.</p></div>
+    <div class="feat card"><span class="ic">📈</span><h3>Аналитики</h3>
+      <p>Считают выручку, воронки продаж и отток. Если цифра странная — поднимают шум сами.</p></div>
+    <div class="feat card"><span class="ic">📮</span><h3>Смотритель почты</h3>
+      <p>Читает всю входящую почту, сортирует, отвечает на типовое, эскалирует сложное человеку.</p></div>
+    <div class="feat card"><span class="ic">🔎</span><h3>Охотники за знаниями</h3>
+      <p>Ищут статьи, исследования и ролики по списку тем, выжимают суть, кладут в архив.</p></div>
+    <div class="feat card"><span class="ic">🌿</span><h3>Садовник</h3>
+      <p>Подчищает архив: убирает дубли, протухшие записи, следит, чтобы память не зарастала.</p></div>
+    <div class="feat card"><span class="ic">🛡</span><h3>Охрана и контролёр</h3>
+      <p>Проверяет каждое изменение и каждый опасный шаг. Без её визы система не делает резких движений.</p></div>
+  </div>
+  <p class="lead" style="margin-top:clamp(12px,2.4vh,20px)">
+    Всего в штате <b>более сорока сотрудников</b> — от планировщика
+    до «врача», который лечит сам Cortex.
+  </p>
+</section>
+
+<!-- 5 ─ распорядок -->
+<section class="slide">
+  <div class="kicker">Раздел IV · Распорядок</div>
+  <h2>Сутки Cortex</h2>
+  <div class="grid g3">
+    <div class="card feat"><div class="t">04:00 · планёрка</div>
+      Ночная смена сдаёт сводку: что болело, что чинилось. Из трений
+      собирается список работ на день — как наряд-заказ в цеху.
+    </div>
+    <div class="card feat"><div class="t">день · смена</div>
+      Сотня дел по расписанию: забрать почту, проверить оплаты,
+      обновить аналитику, обойти наблюдаемые источники, разнести
+      знания по архиву. Всё без присмотра.
+    </div>
+    <div class="card feat"><div class="t">вечер · отчёт</div>
+      Хозяину в Telegram: выручка за день, что сломалось, что починили,
+      что ждёт его решения. Читается за две минуты.
+    </div>
+  </div>
+  <p class="card" style="margin-top:clamp(14px,3vh,24px);max-width:620px">
+    <div class="t">если что-то пошло не так</div>
+    Любой сбой → запись в журнал трений → предложение по исправлению →
+    бригада разработки разбирает. Система не молчит о проблемах —
+    это железное правило.
+  </p>
+</section>
+
+<!-- 6 ─ инструменты -->
+<section class="slide">
+  <div class="kicker">Раздел V · Инструменты</div>
+  <h2>Руки системы</h2>
+  <p class="lead">
+    Сам по себе «думающий сотрудник» беспомощен — ему нужны инструменты.
+    У Cortex их <b>около трёх сотен</b>: как ящик с ключами на любой случай.
+  </p>
+  <div class="grid g3">
+    <div class="card feat"><div class="t">доступ</div>
+      Читать и писать в общие ведомости: клиенты, платежи, знания, память.</div>
+    <div class="card feat"><div class="t">связь</div>
+      Отправить письмо, сообщение в Telegram, уведомление хозяину.</div>
+    <div class="card feat"><div class="t">поиск</div>
+      Интернет, каталоги книг, статьи, форумы — с выжимкой и ссылками на источник.</div>
+  </div>
+  <p class="lead" style="margin-top:clamp(14px,3vh,24px)">
+    Инструменты выдают строго по должности: смотритель почты не может
+    выдавать возвраты денег, аналитик не пишет клиентам. <b>Как допуски
+    на заводе.</b>
+  </p>
+</section>
+
+<!-- 7 ─ самоулучшение -->
+<section class="slide">
+  <div class="kicker">Раздел VI · Самоулучшение</div>
+  <h2>Система, которая чинит себя</h2>
+  <p class="lead">
+    Главный фокус Cortex: <b>любая затык обязана стать заявкой на ремонт</b>.
+    Споткнулся медленный запрос, неудобный отчёт, лишний шаг — сотрудник
+    не обходит проблему молча, а фиксирует её на общей доске.
+  </p>
+  <div class="grid g3">
+    <div class="card feat"><div class="t">шаг 1 · заметка</div>
+      «Здесь неудобно» — записано в журнал трений автоматически.</div>
+    <div class="card feat"><div class="t">шаг 2 · наряд</div>
+      Утром диспетчер разбирает журнал: что чинить, кому, в каком порядке.</div>
+    <div class="card feat"><div class="t">шаг 3 · ремонт</div>
+      Бригада делает, охрана проверяет, владелец видит результат в сводке.</div>
+  </div>
+  <p class="lead" style="margin-top:clamp(14px,3vh,24px)">
+    Так Cortex за несколько месяцев доехал до состояния, когда
+    <b>люди-программисты ему почти не нужны</b> — мелочи он правит сам.
+  </p>
+</section>
+
+<!-- 8 ─ совет -->
+<section class="slide">
+  <div class="kicker">Раздел VII · Совет мозгов</div>
+  <h2>Когда спросить несколько мнений</h2>
+  <p class="lead">
+    На сложные вопросы Cortex собирает <b>совет</b>: один и тот же вопрос
+    уходит нескольким «мозгам» разных школ — они отвечают независимо,
+    не видя чужих версий.
+  </p>
+  <p class="lead" style="margin-top:14px">
+    Дальше — председатель совета: сличает ответы, вычёркивает совпадающую
+    чепуху, помечает спорные места и сдаёт <b>один выверенный вывод</b>
+    с указанием, кто и почему был несогласен.
+  </p>
+  <blockquote style="margin-top:clamp(16px,3vh,30px)">
+    Один мозг может ошибиться уверенно. Три разных мозга ошибаются
+    по-разному — и это видно.
+    <footer>— зачем нужен совет, а не один эксперт</footer>
+  </blockquote>
+</section>
+
+<!-- 9 ─ три департамента -->
+<section class="slide">
+  <div class="kicker">Раздел VIII · Дела</div>
+  <h2>Что на балансе</h2>
+  <div class="grid g3">
+    <div class="card feat"><div class="t">Wellls · продукт</div>
+      Живой бизнес: приложение-собеседник о самочувствии, тысячи
+      пользователей, подписки и оплаты. Cortex ведёт его аналитику,
+      поддержку и контент.
+    </div>
+    <div class="card feat"><div class="t">Ховрин · библиотекарь</div>
+      Личный читальный зал в Telegram: смотритель архива, который читает
+      за людей и приносит по утрам три выписки. Отдельная презентация
+      — рядом на полке.
+    </div>
+    <div class="card feat"><div class="t">Cortex · сам себя</div>
+      Собственная производственная линия: ремонты, улучшения, наряды,
+      охрана. Департамент, который делает остальные департаменты лучше.
+    </div>
+  </div>
+  <p class="lead" style="margin-top:clamp(14px,3vh,24px)">
+    Всё это — <b>один сервер, один штат, один пульт</b>. Плюс отдельные
+    подсобные хозяйства: охотник за знаниями с краулером и дежурный
+    по конкурентной разведке.
+  </p>
+</section>
+
+<!-- 10 ─ безопасность -->
+<section class="slide">
+  <div class="kicker">Раздел IX · Порядок и безопасность</div>
+  <h2>Почему он не сносит всё на своём пути</h2>
+  <div class="grid g3">
+    <div class="card feat"><div class="t">степень доверия</div>
+      Новичок в штате сначала только читает. Заслужил доверие — может
+      предлагать правки. И лишь проверенные ветераны меняют сами,
+      да и то под надзором.
+    </div>
+    <div class="card feat"><div class="t">второй глаз</div>
+      Всё, что касается денег и клиентов, проходит независимую проверку
+      свежим взглядом — как перекрёстный контроль на железной дороге.
+    </div>
+    <div class="card feat"><div class="t">журнал решений</div>
+      Каждое «почему мы сделали так, а не иначе» — записано.
+      Плюс стоп-кран: любой цех замораживается одной кнопкой.
+    </div>
+  </div>
+  <p class="lead" style="margin-top:clamp(14px,3vh,24px)">
+    Правило необратимых действий: стереть базу или разослать всем —
+    только с явного «да» хозяина, с одной строкой о риске. Без сюрпризов.
+  </p>
+</section>
+
+<!-- 11 ─ финал -->
+<section class="slide">
+  <div class="kicker">Раздел X · Вместо заключения</div>
+  <blockquote style="margin-top:0">
+    Это не «искусственный интеллект» из новостей. Это хозяйство,
+    которое утром само открывает ставни, к вечеру сдаёт отчёт
+    и не просит прибавки.
+    <footer>— cortex · сводка для ознакомления</footer>
+  </blockquote>
+  <p class="lead" style="margin-top:clamp(18px,4vh,36px)">
+    Cortex — эксперимент с простым вопросом: <b>сколько дел компании
+    может вестись сами, без людей в контуре</b> — если дать цифровому
+    штату должности, инструменты, расписание и охрану?
+  </p>
+  <p class="card" style="margin-top:clamp(16px,3vh,30px)">
+    <div class="t">сводка составлена</div>
+    по материалам открытой документации проекта · один сервер · 40+ сотрудников · сотня дневных дел
+  </p>
+</section>
+
+<div class="nav">
+  <button id="prev" aria-label="Назад">←</button>
+  <span class="cnt" id="cnt">1 / 11</span>
+  <div class="dots" id="dots"></div>
+  <button id="next" aria-label="Вперёд">→</button>
+</div>
+<div class="hint">← → на клавиатуре · свайп на телефоне</div>
+
+<script>
+document.body.classList.add('js')
+const slides=[...document.querySelectorAll('.slide')]
+const dots=document.getElementById('dots'), cnt=document.getElementById('cnt')
+let i=0
+slides.forEach((_,k)=>{const d=document.createElement('i');d.onclick=()=>go(k);dots.appendChild(d)})
+function go(n){
+  i=Math.max(0,Math.min(slides.length-1,n))
+  slides.forEach((s,k)=>s.classList.toggle('active',k===i))
+  ;[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i))
+  cnt.textContent=(i+1)+' / '+slides.length
+  scrollTo({top:0})   // новый слайд всегда начинается сверху (мобильный скролл)
+}
+document.getElementById('prev').onclick=()=>go(i-1)
+document.getElementById('next').onclick=()=>go(i+1)
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')go(i+1)
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(i-1)
+  if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1)
+})
+let tx=null,ty=null
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true})
+addEventListener('touchend',e=>{
+  if(tx===null)return
+  const dx=e.changedTouches[0].clientX-tx
+  const dy=e.changedTouches[0].clientY-ty
+  // горизонтальный свайп ≠ вертикальному скроллу: листаем только если
+  // палец шёл вбок заметно сильнее, чем вниз/вверх
+  if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5)go(i+(dx<0?1:-1))
+  tx=null;ty=null
+},{passive:true})
+go(0)
+</script>
+</body>
+</html>
